@@ -30,7 +30,7 @@ final class EventSession {
     void join(Player p){
         UUID u=p.getUniqueId();if(state!=State.JOINING||joined.size()>=arena.max()||entered.contains(u)){p.sendMessage("Event full, closed, or already joined.");return;}
         if(plugin.store.pending(u)||p.isDead()||p.isInsideVehicle()){p.sendMessage("Cannot join in current state.");return;}
-        try{p.closeInventory();plugin.store.backup(p);joined.add(u);entered.add(u);PlayerStore.clear(p);if(!plugin.teleport(p,arena.spawn()))throw new IllegalStateException("Teleport blocked");bar.addPlayer(p);p.sendMessage("Joined "+game.title+". /event leave to exit.");if(joined.size()>=arena.max())deadline=tick+1;}
+        try{p.closeInventory();plugin.store.backup(p);joined.add(u);entered.add(u);PlayerStore.clear(p);if(!plugin.teleport(p,arena.spawn()))throw new IllegalStateException("Teleport blocked");bar.addPlayer(p);p.sendMessage("Joined "+game.title+". "+(arena.spawnRegion()!=null?"Move freely inside the spawn region. ":"")+"/event leave to exit.");if(joined.size()>=arena.max())deadline=tick+1;}
         catch(Exception e){joined.remove(u);bar.removePlayer(p);if(plugin.store.pending(u)&&!plugin.store.restore(p))plugin.lock(p);plugin.getLogger().warning("Join failed: "+e);p.sendMessage("Join failed. Contact admin if recovery is pending.");}
     }
     void step(){
@@ -47,6 +47,17 @@ final class EventSession {
     }
     void begin(){
         if(joined.size()<arena.min()){Bukkit.broadcastMessage("[SideEvent] Not enough players; event cancelled.");end(false);return;}
+        // Move to the optional gameplay start before enabling game mechanics.
+        if(arena.startPoint()!=null){
+            for(UUID u:new ArrayList<>(joined)){
+                Player player=Bukkit.getPlayer(u);
+                if(player==null||!plugin.teleport(player,arena.startPoint())){
+                    Bukkit.broadcastMessage("[SideEvent] Unable to move players to the start point; event cancelled.");
+                    end(false);return;
+                }
+                player.setFallDistance(0);
+            }
+        }
         state=State.PLAYING;alive.addAll(joined);startTick=tick;deadline=tick+20L*Math.max(10,num("duration",180));
         mode=switch(game){case RED_LIGHT_GREEN_LIGHT->new RedLight(this);case MUSICAL_CHAIRS->new Chairs(this);case TNT_RUN->new TntRun(this);case TNT_TAG->new TntTag(this);case BLOCK_PARTY->new BlockParty(this);};
         try{mode.start();}catch(Exception ex){plugin.getLogger().severe("Cannot initialize arena: "+ex);end(false);}

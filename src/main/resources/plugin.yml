@@ -1,5 +1,5 @@
 name: SideEvent
-version: '0.1.0-alpha'
+version: '0.1.1-alpha'
 main: id.sideevent.SideEvent
 api-version: '26.2'
 softdepend: [PlaceholderAPI]
