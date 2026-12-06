@@ -1,109 +1,75 @@
-# SideEvent 0.1.1-alpha
+# SideEvent
 
-Plugin event sampingan SMP untuk Paper 26.2, Java 25. Source original, tidak menggabungkan source plugin minigame lain. **Belum di-compile dengan Paper API atau diuji di server. Jangan install di server produksi sebelum staging dan backup.**
+Plugin minigame untuk SMP yang menjalankan satu event dalam satu waktu. Versi ini menargetkan **Paper 26.2 dan Java 25**. Build memakai Paper API 26.2 build 135.
 
-## Build JAR
+| Minigame | Cara main | Region khusus |
+| --- | --- | --- |
+| Red Light Green Light | Lari saat lampu hijau, berhenti saat merah, dan capai garis finish. | `finish`, volume yang dilewati di garis akhir. |
+| TNT Tag | Pukul peserta lain untuk mengoper TNT sebelum timer habis. | Tidak perlu region khusus. |
+| TNT Run | Terus bergerak saat lantai di belakangmu menghilang. | `floor`, mencakup lantai yang boleh hilang. Mendukung beberapa tingkat. |
+| Musical Chairs | Naik minecart ketika musik berhenti. Pemain tanpa kursi gugur. | `minecart`, satu blok tinggi di udara tepat di atas lantai solid. |
+| Block Party | Berdiri di warna yang ditentukan saat lantai lain menghilang. | `floor`, satu blok tinggi. |
 
-1. Install JDK 25 dan Gradle 9.4+.
-2. Jalankan `gradle clean build` di folder ini (butuh internet untuk dependency).
-3. Jika sukses, JAR ada di `build/libs/SideEvent-0.1.1-alpha.jar`.
+## Instalasi dan build
 
-Alternatif GitHub: buat repository kosong milik sendiri (private juga bisa), upload isi folder ini termasuk `.github/workflows/build.yml`, buka Actions > Build SideEvent > Run workflow. Jika build sukses, unduh artifact SideEvent, ekstrak JAR. Workflow belum pernah dijalankan. Tidak ada repo GitHub yang dibuat otomatis. Paper API menggunakan versi dinamis `26.2.build.+`; pin build yang berhasil untuk reproduksibilitas.
+1. Hentikan event aktif sebelum mengganti JAR. Jika sudah memakai SideEvent, cadangkan world dan folder `plugins/SideEvent/`.
+2. Masukkan `SideEvent-0.1.2-alpha.jar` ke folder `plugins/`, lalu jalankan Paper dengan Java 25.
+3. Buat atau load world event terpisah. Nama default-nya `events`. Set `world` di `config.yml` kalau namanya berbeda.
+4. Gunakan PlaceholderAPI jika server perlu menampilkan `%event_win%`.
 
-## Setup server
+Untuk build dari source, jalankan `./gradlew clean build` dengan JDK 25. Di Windows, gunakan `gradlew.bat clean build`. Hasilnya ada di `build/libs/SideEvent-0.1.2-alpha.jar`. Workflow GitHub Actions juga menghasilkan artefak JAR.
 
-1. Backup world dan playerdata. Jalankan di server staging Paper 26.2 dengan Java 25.
-2. Masukkan JAR hasil build ke plugins, nyalakan server. PlaceholderAPI opsional (dibutuhkan untuk `%event_win%`).
-3. Buat dan load world event terpisah bernama `events` memakai metode pengelolaan world server. Plugin tidak membuat world otomatis. Ubah `world` di config.yml bila berbeda. Event world harus loaded sebelum event/recovery.
-4. Build arena sendiri. Admin dapat membangun ketika event tidak aktif. Tempat spawn/spectator harus aman, di dalam bounds, dan spectator sebaiknya berada di lokasi yang tidak mengganggu peserta.
-5. Setup setiap arena, contoh TNT Run:
+## Setup arena
 
-```
-/event arena create tnt-run desert
-/event wand
-/event region bounds
-# Klik kiri dan kanan dengan axe plugin untuk batas seluruh arena (termasuk area jatuh)
-/event setspawn
-/event setspectator
-/event region special
-# Pilih area lantai minigame. Untuk TNT Run boleh mencakup beberapa lantai.
-/event arena setmin tnt-run desert 4
-/event arena setmax tnt-run desert 32
-/event validate
-/event start tnt-run desert
-```
+Contoh untuk TNT Run dengan arena bernama `desert`.
 
-`/event setspawn` dan `/event setspectator` menyimpan posisi berdiri saat command dilakukan. `/event setpos1` dan `/event setpos2` dapat digunakan sebagai alternatif wand, terutama saat memilih blok udara. `/event setup` membuka GUI pemilihan game/arena dan shortcut setup. Edit arena tersimpan langsung; `/event cancel` hanya keluar dari mode setup, tidak membatalkan edit sebelumnya.
+1. Jalankan `/event arena create tnt-run desert` dari dalam game. Gunakan `/event setup` untuk membuka arena lagi.
+2. Ambil wand dengan `/event wand`, pilih `/event region bounds`, lalu klik kiri dan kanan di dua sudut arena. Sertakan seluruh area permainan dan ruang jatuh. `/event setpos1` dan `/event setpos2` menyimpan blok di posisi berdiri jika sudutnya ada di udara.
+3. Berdiri di titik join dan jalankan `/event setspawn`. Berdiri di titik penonton yang aman dan jalankan `/event setspectator`. Keduanya harus di dalam bounds.
+4. Untuk ruang tunggu yang bisa dipakai bergerak, pilih `/event region spawn` dan tandai dua sudutnya. Titik join harus di dalam region ini. Tanpa region tersebut, pemain menunggu di titik spawn. `/event setstart` menyimpan titik mulai permainan bila berbeda dari titik join.
+5. Pilih `/event region floor` dan tandai lantai. Pada TNT Run mode `classic`, gunakan sand, red sand, atau gravel dengan TNT di bawahnya. Pada mode `custom`, atur material di `games.tnt-run.blocks`. Bila ruang tunggu dipisah, letakkan start di atas lantai permainan.
+6. Gunakan `/event arena setmin tnt-run desert 4` dan `/event arena setmax tnt-run desert 32` untuk batas peserta. Jalankan `/event validate` lalu `/event start tnt-run desert`.
 
-## Spawn region dan region khusus (v0.1.1-alpha)
+Untuk Musical Chairs, siapkan ruang yang cukup bagi jumlah kursi dan jarak antarkursi yang dipakai. Untuk Block Party, pilih `floor-mode: random` untuk membuat tile warna atau `floor-mode: custom` untuk membaca warna lantai yang sudah dibangun. Untuk TNT Tag, aturan PvP di world dan plugin proteksi harus mengizinkan hit supaya TNT bisa dipindahkan. SideEvent membatalkan damage-nya.
 
-Arena lama tetap dapat digunakan. Tanpa spawn region, pemain masih dibekukan saat pendaftaran seperti versi sebelumnya. Untuk mengaktifkan gerak bebas:
+Arena lama tetap memakai nama region `special` di YAML. Alias `/event region special` juga tetap didukung. Edit langsung tersimpan. `/event cancel` menutup setup, sedangkan `/event clearstart` dan `/event clearspawnregion` menghapus pengaturan opsional yang bersangkutan.
 
-1. Jalankan `/event arena edit <game> <arena>`, lalu tutup GUI.
-2. Jalankan `/event region spawn`. Pilih dua sudut volume area tunggu, termasuk ruang untuk melompat, dengan wand atau `/event setpos1` dan `/event setpos2`. Seluruh volume wajib di dalam bounds.
-3. Berdiri di dalam spawn region dan jalankan `/event setspawn`. Ini titik teleport saat join, bukan region.
-4. Opsional: `/event setstart` di posisi mulai pertandingan. Untuk TNT Run/Block Party, ketika spawn region diatur, pemain dipindahkan ke start point (atau spawn point jika tidak ada start point) dan lokasi tersebut wajib berada di atas lantai permainan. Red Light Green Light tidak boleh memulai di finish; start point eksplisit wajib di spawn region jika region tersebut ada.
-5. Gunakan `/event region finish` (RLGL), `/event region minecart` (Musical Chairs), atau `/event region floor` (TNT Run/Block Party). TNT Tag tidak perlu region khusus. Nama lama `special` masih didukung dan format data lama tetap dipakai.
-6. `/event setupstatus` menampilkan posisi yang sudah disimpan dan alasan validasi gagal. GUI juga menampilkan status 0/2, 1/2 atau 2/2. Membuka kembali arena yang sama tidak mereset mode seleksi.
-7. `/event validate`, lalu mulai event. Peserta dapat bergerak di spawn region saat JOINING; keluar region diblokir tanpa eliminasi. Setelah start, batas spawn tidak berlaku dan batas arena tetap aktif. Proteksi inventory, teleport dan command tidak berubah.
+## Command
 
-`/event clearstart` menghapus start point opsional. `/event clearspawnregion` mengembalikan perilaku freeze lama. Semua edit langsung tersimpan. Stop event sebelum mengganti JAR; simpan folder plugin dan backup data. Build dan pengujian gameplay/recovery harus dilakukan ulang.
+| Penggunaan | Command |
+| --- | --- |
+| Pemain | `/event join`, `/event leave`, `/event status` |
+| Kontrol event | `/event start <game> [arena]`, `/event forcestart`, `/event stop` |
+| Kelola arena | `/event setup`, `/event arena list`, `/event arena <create\|edit\|delete\|enable\|disable\|setmin\|setmax> <game> <arena> [jumlah]` |
+| Cek setup | `/event setupstatus`, `/event validate` |
+| Konfigurasi dan recovery | `/event reload`, `/event recover` |
+| Hadiah | `/event reward <set\|add\|remove\|list> <game> [rank] [command]` |
 
-## Special region tiap game
+`sideevent.join` aktif untuk semua pemain secara default. `sideevent.admin` default untuk operator dan mencakup permission setup, start, stop, reward, dan reload.
 
-| Game | Special region |
-|---|---|
-| Red Light Green Light | Region garis finish yang bisa dimasuki peserta; spawn di garis awal |
-| Musical Chairs | Region udara satu blok tinggi tepat di atas lantai solid; minecart muncul acak, tidak perlu tandai lokasi satu per satu. Sediakan cukup ruang untuk 50% dari jumlah maksimum peserta. |
-| TNT Run | Seluruh lantai yang boleh hilang; classic membutuhkan sand/red sand/gravel dengan TNT di bawahnya, custom menggunakan daftar `blocks`. Bounds harus mencakup TNT di bawah lantai dan area jatuh. |
-| TNT Tag | Tidak perlu special region. World/region protection lain harus mengizinkan hit pemain agar transfer TNT dapat terdeteksi; SideEvent membatalkan damage. |
-| Block Party | Region lantai satu blok tinggi. Random membentuk tile warna; custom membaca material yang termasuk daftar `colors`. Jangan buat platform aman di luar floor. |
+## Konfigurasi dan reward
 
-Gunakan `config.yml` untuk opsi global dan per game; `arenas.yml` untuk override min/max dan lokasi. Ubah `mode: custom` untuk TNT Run atau `floor-mode: custom` untuk Block Party. Pastikan floor TNT Run dan Block Party tidak memuat container atau blok yang membutuhkan tile entity. Validasi command masih bersifat dasar; validasi lantai dan jumlah tempat minecart juga terjadi saat event mulai.
-
-## Reward dan win
-
-`plugins/SideEvent/rewards.yml`:
+- `config.yml` mengatur timer, mekanik per game, dan scheduler. Scheduler default mati. Interval dan jadwal berdasarkan jam dapat aktif bersamaan.
+- `arenas.yml` menyimpan lokasi, status arena, serta override min/max peserta.
+- `messages.yml` memakai MiniMessage untuk pengumuman. Pesan `/event join` bisa diklik dari klien Java.
+- `rewards.yml` memetakan peringkat ke command console dan menerima variabel `%player%` serta `%uuid%`. `%event_win%` bertambah satu untuk setiap pemain yang mendapat rank yang terdaftar, termasuk jika daftar command rank itu kosong. Default-nya rank 1–3 tanpa hadiah ekonomi.
 
 ```yaml
 musical-chairs:
   '1':
     - 'eco give %player% 50000'
-  '2':
-    - 'eco give %player% 25000'
-  '3':
-    - 'eco give %player% 10000'
-  '4':
-    - 'eco give %player% 5000'
-  '5':
-    - 'eco give %player% 2500'
+  '2': []
 ```
 
-`%event_win%` bertambah 1 untuk setiap peserta dengan rank yang ada di rewards.yml, termasuk peringkat 2-5. Daftar kosong `[]` memberi win tanpa menjalankan command. Rank yang tidak ada tidak dihitung. Default rank 1-3, tanpa hadiah ekonomi sampai admin mengisi. Reward console menerima `%player%` dan `%uuid%`. Reward untuk spectator yang keluar setelah eliminasi tetap diproses saat online dan recovery selesai. Peserta yang leave/disconnect saat aktif dianggap forfeited, tidak mendapat reward. Red Light Green Light hanya meranking finisher. Jika semua peserta tereliminasi bersamaan tanpa pemenang atau batas waktu habis tanpa pemenang, event dibatalkan tanpa reward. Untuk game eliminasi, peserta terakhir menang dan ranking berikutnya mengikuti urutan eliminasi terbalik; eliminasi serentak memakai urutan internal (Musical Chairs menggunakan waktu duduk ronde sebelumnya jika tersedia). Kebijakan tie-break ini default alpha, belum disepakati eksplisit.
+Pemain yang meninggalkan pertandingan saat masih aktif dianggap gugur tanpa rank. Pemain yang sudah tereliminasi atau mencapai finish masih bisa mendapat reward setelah keluar. Red Light Green Light hanya memberi rank kepada finisher.
 
-## Command
+Data pemain dipulihkan dari snapshot saat keluar, event berakhir, atau pemain kembali online. TNT Run dan Block Party menyimpan blok lantai sebelum mengubahnya. Jika world arena belum tersedia untuk recovery, load world dan jalankan `/event recover`. Simpan folder recovery selama proses pemulihan.
 
-`/event join`, `/event leave`, `/event status`, `/event start <game> [arena]`, `/event forcestart`, `/event stop`, `/event reload`, `/event recover`, `/event setup`, `/event arena create/edit/delete/enable/disable/setmin/setmax <game> <arena> [value]`, `/event arena list`, `/event reward set/add <game> <rank> <console command>`, `/event reward remove <game> <rank>`, `/event reward list <game>`.
+Perubahan lantai dan penulisan recovery berjalan sinkron. Uji ukuran arena dan jumlah peserta di staging. Hadiah berupa command console bergantung pada plugin tujuan. Jika proses server terhenti antara pencatatan dan eksekusi command, periksa log serta saldo atau item pemain.
 
-Permission: `sideevent.join` default true. `sideevent.admin` default op, dengan child setup/start/stop/reward/reload. Tidak ada VIP priority. Tidak ada combat timer bawaan. Jika plugin combat lain membatalkan teleport, join dibatalkan dan data dipulihkan.
+## Struktur source
 
-Scheduler default **disabled** sampai arena sudah diuji; set `scheduler.enabled: true` dan aktifkan interval/jam tertentu. Keduanya bisa berjalan bersamaan, tanpa voting, satu event aktif. `messages.yml` mendukung MiniMessage untuk announcement dan `/event join` clickable pada Java; Bedrock dapat mengetik manual. Tidak ada integrasi Geyser wajib. Bossbar hanya peserta, tanpa scoreboard/actionbar/title.
-
-## Safety dan batas alpha
-
-- Snapshot player disimpan sebelum inventory dikosongkan (YAML atomic replacement). Data recovery belum dianggap terbukti aman sampai crash test pada Paper yang sebenarnya. Recovery gagal membuat player ditendang dan file tidak dihapus. Jangan hapus folder recovery secara manual. Data ender chest tidak disentuh. Plugin melindungi event melalui Bukkit listeners, namun tidak dapat menjamin perlindungan dari plugin lain yang memodifikasi player secara langsung.
-- Floor mutable dicatat sebelum perubahan, di-reset ketika event berakhir atau startup. `World.save()` dan penulisan journal sinkron sengaja dipakai demi durabilitas; ini bisa membuat spike pada arena besar. Belum ada benchmark, reset per tick yang diangsur, atau jaminan exactly-once terhadap crash sistem/file system. Batasi ukuran floor dan peserta. Tidak ada clone world/NMS/SQL.
-- Reward eksternal tidak transaksional: tiap command ditandai consumed sebelum dispatch supaya tidak diulang ketika crash. Crash antara penandaan dan dispatch dapat kehilangan reward; cek log dan koreksi manual. Win dan pending reward file terpisah sehingga belum atomic lintas keduanya. Tidak menjamin exactly-once pada plugin ekonomi pihak ketiga.
-- GUI dasar untuk navigasi dan setup lokasi; reward/min/max lewat command/YAML, bukan editor GUI penuh. Pengaturan mekanisme game global per minigame, override arena hanya lokasi/min/max/enabled. Arena menu menampilkan hingga 45 arena; arena lebih banyak dapat diedit lewat command.
-- Kompatibilitas Java/Bedrock, plugin lain, API 26.2, beban TPS, recovery item kompleks dan exploit belum diverifikasi.
-- Event idle tidak menjalankan task minigame; scheduler opsional mengecek satu kali per detik. Event aktif memakai satu repeating task; beberapa game memproses peserta setiap tick, bukan semua pemain. File backup menggunakan cache UUID sehingga tidak memeriksa disk setiap gerakan.
-
-## Checklist staging wajib
-
-- Compile JAR; cek startup dan semua command, PAPI dengan/ tanpa dependency.
-- Join/leave, cancel min player, max player, forcestart, spectator, reconnect, restart normal.
-- Crash paksa saat join, setelah inventory kosong, saat floor hilang, saat restore, saat reward. Bandingkan inventory, armor, offhand, XP, health, efek, gamemode, lokasi. Cek tidak ada dupe. Lakukan hanya di staging.
-- Musical Chairs 32 -> 16 -> 8 -> 4 -> 2 -> 1; cek seat collision dan tidak ada cart tersisa.
-- RLGL movement/grace period/finish; TNT Run classic/custom dan multi-floor; TNT Tag hit transfer/cooldown; Block Party random/custom; hasil reward/win rank 1-5.
-- Scheduler interval + jam bentrok, world unload, disconnect, plugin teleport, external combat restriction, Geyser/Bedrock.
-- Profiling dengan 32/64 peserta; pantau MSPT/TPS, disk dan chunk loading. Jangan pakai di production jika ada kegagalan recovery.
+- `SideEvent` mendaftarkan plugin dan membuka sesi. `EventScheduler` mengatur jadwal otomatis.
+- `EventCommand`, `ArenaSetup`, dan `SetupMenu` menangani command, pemilihan lokasi, dan GUI arena.
+- `EventSession` menangani countdown, peserta, spectator, hasil, dan penutupan pertandingan. Mekanik masing-masing minigame ada di paket `game`.
+- `PlayerStore`, `ArenaJournal`, `RewardStore`, dan `Wins` menangani snapshot, pemulihan arena, hadiah, dan statistik.

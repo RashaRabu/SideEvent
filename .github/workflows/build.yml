@@ -10,9 +10,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.4.0'
-      - run: gradle clean build --no-daemon
+      - run: ./gradlew clean build --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: SideEvent
