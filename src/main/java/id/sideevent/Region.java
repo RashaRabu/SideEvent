@@ -1,0 +1,24 @@
+package id.sideevent;
+
+import org.bukkit.*;
+import org.bukkit.block.Block;
+import java.util.*;
+
+record Region(String world, int x1, int y1, int z1, int x2, int y2, int z2) {
+    static Region of(Location a, Location b) {
+        if (a.getWorld() == null || !Objects.equals(a.getWorld(), b.getWorld())) throw new IllegalArgumentException("Positions must share a world");
+        return new Region(a.getWorld().getName(), Math.min(a.getBlockX(),b.getBlockX()), Math.min(a.getBlockY(),b.getBlockY()), Math.min(a.getBlockZ(),b.getBlockZ()), Math.max(a.getBlockX(),b.getBlockX()), Math.max(a.getBlockY(),b.getBlockY()), Math.max(a.getBlockZ(),b.getBlockZ()));
+    }
+    static Region read(org.bukkit.configuration.ConfigurationSection s, String key) {
+        Location a=s.getLocation(key+".pos1"), b=s.getLocation(key+".pos2");
+        return a==null||b==null?null:of(a,b);
+    }
+    boolean contains(Location l) { return l!=null && l.getWorld()!=null && world.equals(l.getWorld().getName()) && l.getBlockX()>=x1 && l.getBlockX()<=x2 && l.getBlockY()>=y1 && l.getBlockY()<=y2 && l.getBlockZ()>=z1 && l.getBlockZ()<=z2; }
+    long volume() { return ((long)x2-x1+1)*((long)y2-y1+1)*((long)z2-z1+1); }
+    List<Block> blocks(int limit) {
+        World w=Bukkit.getWorld(world); if(w==null||volume()>limit||y1<w.getMinHeight()||y2>=w.getMaxHeight()) throw new IllegalArgumentException("Region not loaded or exceeds block limit");
+        List<Block> list=new ArrayList<>();
+        for(int x=x1;x<=x2;x++) for(int y=y1;y<=y2;y++) for(int z=z1;z<=z2;z++) list.add(w.getBlockAt(x,y,z));
+        return list;
+    }
+}

@@ -1,0 +1,78 @@
+world: events
+join-seconds: 60
+reminders: [60, 30, 15, 5]
+max-floor-blocks: 8192
+scheduler:
+  enabled: false
+  timezone: Asia/Jakarta
+  interval:
+    enabled: true
+    minutes: 60
+  scheduled:
+    enabled: false
+    times: ['12:00', '15:00', '20:00']
+  minimum-online-players: 10
+  selection: random
+  prevent-repeat: true
+games:
+  red-light-green-light:
+    enabled: true
+    arena-selection: random
+    min-players: 4
+    max-players: 100
+    duration: 120
+    green-min: 3
+    green-max: 7
+    red-min: 2
+    red-max: 5
+    grace-ms: 350
+    tolerance: 0.12
+    green-sound: minecraft:block.note_block.pling
+    red-sound: minecraft:block.note_block.bass
+  musical-chairs:
+    enabled: true
+    arena-selection: random
+    min-players: 4
+    max-players: 32
+    duration: 240
+    music-min: 5
+    music-max: 15
+    music: minecraft:music_disc.cat
+    seating-time: 5
+    elimination-percentage: 50
+    chair-distance: 2.0
+    round-break: 3
+  tnt-run:
+    enabled: true
+    arena-selection: random
+    min-players: 4
+    max-players: 50
+    duration: 180
+    mode: classic
+    blocks: [SAND, RED_SAND, GRAVEL]
+    delay-ticks: 8
+  tnt-tag:
+    enabled: true
+    arena-selection: random
+    min-players: 4
+    max-players: 50
+    duration: 300
+    tagger-mode: percentage
+    tagger-percentage: 20
+    fixed-taggers: 3
+    round-duration: 30
+    transfer-cooldown-ms: 500
+    tagger-speed-level: 2
+  block-party:
+    enabled: true
+    arena-selection: random
+    min-players: 4
+    max-players: 64
+    duration: 240
+    floor-mode: random
+    tile-size: 2
+    starting-countdown: 10
+    minimum-countdown: 2
+    decrease-per-round: 0.5
+    round-break: 3
+    colors: [RED_CONCRETE, GREEN_CONCRETE, BLUE_CONCRETE, YELLOW_CONCRETE, ORANGE_CONCRETE, PURPLE_CONCRETE]

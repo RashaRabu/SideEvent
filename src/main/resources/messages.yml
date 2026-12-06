@@ -1,0 +1,8 @@
+announcement:
+  - '<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━'
+  - '<gold><bold>⚡ SIDE EVENT</bold>'
+  - '<white>Event: <aqua>{game}'
+  - '<white>Players: <green>{players}/{max}'
+  - '<white>Starting in: <yellow>{seconds}s'
+  - '<white>Join Event: <green><underlined>/event join</underlined>'
+  - '<dark_gray>━━━━━━━━━━━━━━━━━━━━━━━━━━'

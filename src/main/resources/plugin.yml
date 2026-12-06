@@ -1,0 +1,30 @@
+name: SideEvent
+version: '0.1.0-alpha'
+main: id.sideevent.SideEvent
+api-version: '26.2'
+softdepend: [PlaceholderAPI]
+commands:
+  event:
+    description: SideEvent minigames and administration
+    usage: /event join | leave | help
+permissions:
+  sideevent.join:
+    default: true
+  sideevent.admin:
+    default: op
+    children:
+      sideevent.setup: true
+      sideevent.start: true
+      sideevent.stop: true
+      sideevent.reward: true
+      sideevent.reload: true
+  sideevent.setup:
+    default: op
+  sideevent.start:
+    default: op
+  sideevent.stop:
+    default: op
+  sideevent.reward:
+    default: op
+  sideevent.reload:
+    default: op

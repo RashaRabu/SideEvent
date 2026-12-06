@@ -1,0 +1,22 @@
+# Add console commands for any qualifying rank. Empty list counts as a win,
+# but does not run commands. A missing rank does not count as a win.
+red-light-green-light:
+  '1': []
+  '2': []
+  '3': []
+musical-chairs:
+  '1': []
+  '2': []
+  '3': []
+tnt-run:
+  '1': []
+  '2': []
+  '3': []
+tnt-tag:
+  '1': []
+  '2': []
+  '3': []
+block-party:
+  '1': []
+  '2': []
+  '3': []
